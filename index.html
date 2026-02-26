@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpecRep OS — StructuraSpec · Firm Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400;500&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --amber: #d4831a;
+  --amber-light: #f0a535;
+  --amber-dim: rgba(212,131,26,0.12);
+  --amber-bd: rgba(212,131,26,0.22);
+  --green: #4caf7d;
+  --green-dim: rgba(76,175,125,0.10);
+  --green-bd: rgba(76,175,125,0.25);
+  --yellow: #e8b84b;
+  --yellow-dim: rgba(232,184,75,0.10);
+  --red: #c0392b;
+  --red-dim: rgba(192,57,43,0.12);
+  --blue: #4a90d9;
+  --blue-dim: rgba(74,144,217,0.10);
+  --purple: #8b6ab5;
+  --purple-dim: rgba(139,106,181,0.10);
+  --sidebar-w: 256px;
+}
+
+[data-theme="dark"] {
+  --bg:          #0e1620;
+  --bg-side:     #090f18;
+  --bg-panel:    #172030;
+  --bg-card:     rgba(255,255,255,0.035);
+  --bg-hover:    rgba(255,255,255,0.04);
+  --bg-hover-md: rgba(255,255,255,0.07);
+  --bg-topbar:   rgba(14,22,32,0.97);
+  --bd:          rgba(255,255,255,0.07);
+  --bd2:         rgba(255,255,255,0.04);
+  --bd-side:     rgba(255,255,255,0.05);
+  --t1: #fff;
+  --t2: rgba(255,255,255,0.82);
+  --t3: rgba(255,255,255,0.50);
+  --t4: rgba(255,255,255,0.28);
+  --t5: rgba(255,255,255,0.14);
+  --t-nav: rgba(255,255,255,0.36);
+  --t-nav-sec: rgba(255,255,255,0.16);
+  --t-mono: rgba(255,255,255,0.20);
+  --shadow: none;
+  --grain: 0.022;
+}
+[data-theme="light"] {
+  --bg:          #edeae4;
+  --bg-side:     #131f2e;
+  --bg-panel:    #ffffff;
+  --bg-card:     rgba(0,0,0,0.025);
+  --bg-hover:    rgba(0,0,0,0.025);
+  --bg-hover-md: rgba(0,0,0,0.05);
+  --bg-topbar:   rgba(255,255,255,0.97);
+  --bd:          rgba(0,0,0,0.08);
+  --bd2:         rgba(0,0,0,0.04);
+  --bd-side:     rgba(255,255,255,0.06);
+  --t1: #0e1620;
+  --t2: #1e2d3d;
+  --t3: #52606e;
+  --t4: #8a9aaa;
+  --t5: #b8c8d4;
+  --t-nav: rgba(255,255,255,0.52);
+  --t-nav-sec: rgba(255,255,255,0.26);
+  --t-mono: #9aabb8;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.05);
+  --grain: 0.01;
+}
+
+html, body { height: 100%; }
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh;
+  background: var(--bg-side);
+  border-right: 1px solid var(--bd-side);
+  display: flex; flex-direction: column;
+  position: fixed; top:0; left:0; bottom:0; z-index:200;
+}
+.sb-brand { padding: 22px 20px 18px; border-bottom: 1px solid var(--bd-side); }
+.sb-brand-logo { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+.sb-logo-mark {
+  width: 28px; height: 28px; background: var(--amber);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Bebas Neue',sans-serif; font-size:0.85rem; color:#fff; flex-shrink:0;
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%);
+}
+.sb-brand-name { font-family:'Bebas Neue',sans-serif; font-size:1.05rem; letter-spacing:0.12em; color:#fff; }
+.sb-brand-tag { font-size:0.52rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--amber); font-weight:300; padding-left:2px; }
+
+.sb-firm-meta { padding:14px 20px; border-bottom:1px solid var(--bd-side); }
+.sb-firm-name { font-size:0.8rem; font-weight:500; color:rgba(255,255,255,0.88); margin-bottom:2px; }
+.sb-firm-tier { font-size:0.58rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--amber); font-weight:500; }
+.sb-firm-stats { display:flex; gap:16px; margin-top:10px; }
+.sb-fstat { }
+.sb-fstat-n { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; color:var(--t2); line-height:1; }
+.sb-fstat-l { font-size:0.54rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--t4); }
+
+.sb-nav { flex:1; padding:14px 12px; display:flex; flex-direction:column; gap:1px; overflow-y:auto; }
+.sb-section { font-size:0.52rem; letter-spacing:0.22em; text-transform:uppercase; color:var(--t-nav-sec); padding:14px 10px 5px; font-weight:500; }
+.sb-item {
+  display:flex; align-items:center; gap:9px; padding:8px 10px;
+  border-radius:3px; font-size:0.74rem; letter-spacing:0.03em;
+  color:var(--t-nav); cursor:pointer; transition:all 0.18s;
+  border:none; background:none; width:100%; text-align:left;
+  font-family:'IBM Plex Sans',sans-serif; position:relative;
+}
+.sb-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.78); }
+.sb-item.active { background:rgba(212,131,26,0.14); color:var(--amber-light); }
+.sb-item.active::before {
+  content:''; position:absolute; left:0; top:20%; bottom:20%;
+  width:2px; background:var(--amber); border-radius:0 2px 2px 0;
+}
+.sb-icon { font-size:0.82rem; width:16px; text-align:center; flex-shrink:0; opacity:0.8; }
+.sb-badge { margin-left:auto; background:var(--amber); color:#fff; font-size:0.56rem; padding:1px 5px; border-radius:8px; font-family:'IBM Plex Mono',monospace; }
+.sb-badge.green { background:var(--green); }
+.sb-badge.red { background:var(--red); }
+
+.sb-footer { padding:14px 18px; border-top:1px solid var(--bd-side); }
+.sb-user { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.sb-user-av { width:28px; height:28px; background:var(--amber); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:0.75rem; color:#fff; flex-shrink:0; }
+.sb-user-name { font-size:0.72rem; color:rgba(255,255,255,0.78); font-weight:500; }
+.sb-user-role { font-size:0.58rem; color:rgba(255,255,255,0.28); }
+.sb-signout { width:100%; padding:7px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); color:rgba(255,255,255,0.28); font-size:0.66rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; transition:all 0.2s; }
+.sb-signout:hover { border-color:rgba(255,255,255,0.16); color:rgba(255,255,255,0.6); }
+
+/* ── MAIN ── */
+.main { margin-left:var(--sidebar-w); flex:1; min-height:100vh; display:flex; flex-direction:column; }
+
+/* TOPBAR */
+.topbar {
+  height:58px; background:var(--bg-topbar); border-bottom:1px solid var(--bd);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 28px; position:sticky; top:0; z-index:100;
+  backdrop-filter:blur(12px);
+}
+.tb-left { display:flex; align-items:center; gap:16px; }
+.tb-title { font-family:'Bebas Neue',sans-serif; font-size:1.25rem; letter-spacing:0.06em; }
+.tb-breadcrumb { font-size:0.66rem; color:var(--t4); font-family:'IBM Plex Mono',monospace; letter-spacing:0.04em; }
+.tb-right { display:flex; align-items:center; gap:10px; }
+.tb-date { font-size:0.65rem; color:var(--t4); font-family:'IBM Plex Mono',monospace; letter-spacing:0.08em; }
+.tb-btn {
+  height:30px; padding:0 12px; border:1px solid var(--bd);
+  background:var(--bg-card); color:var(--t3); font-size:0.68rem;
+  letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;
+  font-family:'IBM Plex Sans',sans-serif; transition:all 0.2s;
+  display:flex; align-items:center; gap:6px;
+}
+.tb-btn:hover { border-color:var(--amber-bd); color:var(--amber-light); }
+.tb-btn.primary { background:var(--amber); border-color:var(--amber); color:#fff; }
+.tb-btn.primary:hover { background:var(--amber-light); }
+.tb-icon-btn {
+  width:30px; height:30px; border:1px solid var(--bd); background:var(--bg-card);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.82rem; cursor:pointer; transition:all 0.2s; color:var(--t3);
+  position:relative;
+}
+.tb-icon-btn:hover { border-color:var(--amber-bd); color:var(--amber-light); }
+.tb-dot { position:absolute; top:4px; right:4px; width:6px; height:6px; background:var(--amber); border-radius:50%; border:1.5px solid var(--bg); }
+
+/* ── CONTENT ── */
+.content { padding:28px; flex:1; position:relative; z-index:1; }
+.ci { max-width:1340px; margin:0 auto; }
+
+/* SUMMARY BAR — firm-level KPIs */
+.kpi-row { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:24px; }
+.kpi {
+  background:var(--bg-panel); border:1px solid var(--bd);
+  border-top:2px solid var(--bd); padding:16px 16px 14px;
+  box-shadow:var(--shadow); animation:fadeUp 0.4s ease both;
+}
+.kpi:nth-child(1){animation-delay:.04s}.kpi:nth-child(2){animation-delay:.08s}
+.kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.16s}
+.kpi:nth-child(5){animation-delay:.20s}.kpi:nth-child(6){animation-delay:.24s}
+.kpi.g { border-top-color:var(--green); }
+.kpi.a { border-top-color:var(--amber); }
+.kpi.y { border-top-color:var(--yellow); }
+.kpi.b { border-top-color:var(--blue); }
+.kpi.p { border-top-color:var(--purple); }
+.kpi.r { border-top-color:var(--red); }
+.kpi-label { font-size:0.56rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--t4); margin-bottom:8px; font-weight:500; }
+.kpi-num { font-family:'Bebas Neue',sans-serif; font-size:2.2rem; line-height:1; margin-bottom:3px; }
+.kpi.g .kpi-num { color:var(--green); }
+.kpi.a .kpi-num { color:var(--amber-light); }
+.kpi.y .kpi-num { color:var(--yellow); }
+.kpi.b .kpi-num { color:var(--blue); }
+.kpi.p .kpi-num { color:var(--purple); }
+.kpi.r .kpi-num { color:var(--red); }
+.kpi-sub { font-size:0.64rem; color:var(--t4); font-weight:300; }
+.kpi-delta { font-size:0.6rem; font-family:'IBM Plex Mono',monospace; margin-top:5px; }
+.kpi-delta.up { color:var(--green); }
+.kpi-delta.dn { color:var(--red); }
+.kpi-delta.flat { color:var(--t5); }
+
+/* MAIN 3-COL LAYOUT */
+.tri-col { display:grid; grid-template-columns:1fr 1fr 300px; gap:18px; margin-bottom:18px; }
+.dual-col { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+.wide-col { margin-bottom:18px; }
+
+/* PANEL */
+.panel {
+  background:var(--bg-panel); border:1px solid var(--bd);
+  box-shadow:var(--shadow); animation:fadeUp 0.45s ease 0.2s both;
+}
+.panel.delay-1 { animation-delay:0.25s; }
+.panel.delay-2 { animation-delay:0.30s; }
+.panel.delay-3 { animation-delay:0.35s; }
+.ph { padding:13px 18px; border-bottom:1px solid var(--bd2); display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.ph-title { font-size:0.62rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--t3); font-weight:500; display:flex; align-items:center; gap:7px; }
+.ph-icon { color:var(--amber); }
+.ph-right { display:flex; align-items:center; gap:8px; }
+.ph-action { font-size:0.62rem; letter-spacing:0.09em; text-transform:uppercase; color:var(--amber); background:none; border:none; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; transition:color 0.2s; }
+.ph-action:hover { color:var(--amber-light); }
+.ph-tab { font-size:0.62rem; padding:3px 10px; border:1px solid var(--bd); background:transparent; color:var(--t4); cursor:pointer; font-family:'IBM Plex Sans',sans-serif; transition:all 0.2s; letter-spacing:0.06em; }
+.ph-tab.active { border-color:var(--amber-bd); background:var(--amber-dim); color:var(--amber-light); }
+
+/* ── REPS TABLE ── */
+.reps-table { width:100%; border-collapse:collapse; }
+.reps-table thead tr { border-bottom:1px solid var(--bd); }
+.reps-table th { font-size:0.56rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--t4); font-weight:500; padding:9px 16px; text-align:left; }
+.reps-table tbody tr { border-bottom:1px solid var(--bd2); transition:background 0.18s; cursor:pointer; }
+.reps-table tbody tr:hover { background:var(--bg-hover); }
+.reps-table tbody tr:last-child { border-bottom:none; }
+.reps-table td { padding:11px 16px; font-size:0.76rem; color:var(--t3); font-weight:300; vertical-align:middle; }
+.reps-table td:first-child { color:var(--t2); font-weight:400; }
+.rep-av { width:28px; height:28px; border-radius:50%; background:var(--amber); display:inline-flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:0.72rem; color:#fff; flex-shrink:0; }
+.rep-av.teal { background:#2a7a8a; }
+.rep-av.slate { background:#3a5a72; }
+.rep-cell { display:flex; align-items:center; gap:9px; }
+.rep-name { font-size:0.76rem; color:var(--t2); font-weight:500; }
+.rep-territory { font-size:0.62rem; color:var(--t4); }
+.bar-wrap { width:100%; background:var(--bd); height:4px; border-radius:2px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:2px; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+.bar-fill.green { background:linear-gradient(90deg,var(--green),rgba(76,175,125,0.4)); }
+.bar-fill.amber { background:linear-gradient(90deg,var(--amber),rgba(212,131,26,0.4)); }
+.bar-fill.blue  { background:linear-gradient(90deg,var(--blue),rgba(74,144,217,0.4)); }
+.status-dot { width:7px; height:7px; border-radius:50%; display:inline-block; flex-shrink:0; }
+.status-dot.green { background:var(--green); box-shadow:0 0 5px var(--green); }
+.status-dot.yellow { background:var(--yellow); }
+.status-dot.gray { background:var(--t5); }
+
+/* ── PRINCIPALS GRID ── */
+.principal-list { display:flex; flex-direction:column; }
+.principal-item { padding:12px 18px; border-bottom:1px solid var(--bd2); display:flex; align-items:center; gap:12px; cursor:pointer; transition:background 0.18s; }
+.principal-item:hover { background:var(--bg-hover); }
+.principal-item:last-child { border-bottom:none; }
+.principal-color { width:3px; height:36px; border-radius:2px; flex-shrink:0; }
+.principal-info { flex:1; min-width:0; }
+.principal-name { font-size:0.78rem; color:var(--t2); font-weight:500; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.principal-category { font-size:0.62rem; color:var(--t4); font-weight:300; }
+.principal-stats { text-align:right; flex-shrink:0; }
+.principal-rev { font-family:'Bebas Neue',sans-serif; font-size:1.1rem; color:var(--amber-light); line-height:1; }
+.principal-pct { font-size:0.58rem; color:var(--green); font-family:'IBM Plex Mono',monospace; }
+.principal-badge { font-size:0.56rem; letter-spacing:0.08em; text-transform:uppercase; padding:2px 6px; border-radius:2px; flex-shrink:0; }
+.principal-badge.active { background:var(--green-dim); border:1px solid var(--green-bd); color:var(--green); }
+.principal-badge.review { background:var(--yellow-dim); border:1px solid rgba(232,184,75,0.25); color:var(--yellow); }
+.principal-badge.new { background:var(--blue-dim); border:1px solid rgba(74,144,217,0.25); color:var(--blue); }
+
+/* ── TODAY'S AGENDA ── */
+.agenda-list { display:flex; flex-direction:column; }
+.agenda-item { padding:11px 18px; border-bottom:1px solid var(--bd2); display:flex; gap:11px; align-items:flex-start; transition:background 0.18s; }
+.agenda-item:hover { background:var(--bg-hover); }
+.agenda-item:last-child { border-bottom:none; }
+.agenda-time-col { flex-shrink:0; text-align:right; width:48px; }
+.agenda-time { font-size:0.66rem; font-family:'IBM Plex Mono',monospace; color:var(--t4); }
+.agenda-am { font-size:0.52rem; color:var(--t5); }
+.agenda-bar { width:2px; background:var(--bd); flex-shrink:0; margin-top:4px; align-self:stretch; }
+.agenda-bar.cpd { background:var(--purple); }
+.agenda-bar.call { background:var(--blue); }
+.agenda-bar.submit { background:var(--amber); }
+.agenda-bar.site { background:var(--teal,#2a8a7a); }
+.agenda-content { flex:1; min-width:0; }
+.agenda-title { font-size:0.76rem; color:var(--t2); font-weight:500; margin-bottom:2px; }
+.agenda-meta { font-size:0.64rem; color:var(--t4); font-weight:300; }
+.agenda-tag { display:inline-block; margin-top:4px; font-size:0.56rem; letter-spacing:0.08em; text-transform:uppercase; padding:2px 7px; }
+.agenda-tag.cpd { background:var(--purple-dim); border:1px solid rgba(139,106,181,0.25); color:var(--purple); }
+.agenda-tag.call { background:var(--blue-dim); border:1px solid rgba(74,144,217,0.25); color:var(--blue); }
+.agenda-tag.submit { background:var(--amber-dim); border:1px solid var(--amber-bd); color:var(--amber-light); }
+.agenda-tag.deadline { background:var(--red-dim); border:1px solid rgba(192,57,43,0.22); color:#e06060; }
+
+/* ── PIPELINE MULTI-PRINCIPAL ── */
+.pipeline-grid { display:grid; grid-template-columns:repeat(5,1fr); }
+.pcol { border-right:1px solid var(--bd2); }
+.pcol:last-child { border-right:none; }
+.pcol-head { padding:10px 13px 8px; border-bottom:1px solid var(--bd2); display:flex; align-items:center; justify-content:space-between; }
+.pcol-lbl { font-size:0.58rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:500; }
+.pcol-lbl.id   { color:var(--blue); }
+.pcol-lbl.ct   { color:var(--yellow); }
+.pcol-lbl.sb   { color:var(--amber); }
+.pcol-lbl.wn   { color:var(--green); }
+.pcol-lbl.ls   { color:var(--red); }
+.pcol-cnt { font-family:'IBM Plex Mono',monospace; font-size:0.6rem; color:var(--t4); }
+.pcol-cards { padding:8px; display:flex; flex-direction:column; gap:6px; min-height:220px; }
+.pcard {
+  background:var(--bg-card); border:1px solid var(--bd);
+  border-left:2px solid; padding:8px 10px; cursor:pointer; transition:all 0.18s;
+}
+.pcard:hover { background:var(--bg-hover-md); transform:translateY(-1px); }
+.pcard.id { border-left-color:var(--blue); }
+.pcard.ct { border-left-color:var(--yellow); }
+.pcard.sb { border-left-color:var(--amber); }
+.pcard.wn { border-left-color:var(--green); }
+.pcard.ls { border-left-color:var(--red); }
+.pcard-name { font-size:0.72rem; color:var(--t2); font-weight:400; margin-bottom:3px; line-height:1.3; }
+.pcard-arch { font-size:0.62rem; color:var(--t4); }
+.pcard-footer { display:flex; align-items:center; justify-content:space-between; margin-top:5px; }
+.pcard-principal { font-size:0.56rem; letter-spacing:0.06em; text-transform:uppercase; padding:1px 5px; background:var(--amber-dim); border:1px solid var(--amber-bd); color:var(--amber-light); }
+.pcard-rep { font-size:0.58rem; color:var(--t5); }
+
+/* ── COMMISSION TRACKER ── */
+.commission-table { width:100%; border-collapse:collapse; }
+.commission-table thead tr { border-bottom:1px solid var(--bd); }
+.commission-table th { font-size:0.56rem; letter-spacing:0.16em; text-transform:uppercase; color:var(--t4); padding:9px 16px; text-align:left; font-weight:500; }
+.commission-table tbody tr { border-bottom:1px solid var(--bd2); transition:background 0.18s; }
+.commission-table tbody tr:hover { background:var(--bg-hover); }
+.commission-table td { padding:10px 16px; font-size:0.76rem; color:var(--t3); vertical-align:middle; }
+.commission-table td:first-child { color:var(--t2); font-weight:400; }
+.comm-amount { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; color:var(--green); }
+.comm-pending { color:var(--yellow); }
+.progress-wrap { display:flex; align-items:center; gap:8px; }
+.progress-bar { flex:1; height:4px; background:var(--bd); border-radius:2px; overflow:hidden; }
+.progress-fill { height:100%; background:linear-gradient(90deg,var(--green),rgba(76,175,125,0.3)); border-radius:2px; }
+.progress-pct { font-size:0.64rem; font-family:'IBM Plex Mono',monospace; color:var(--t4); width:32px; text-align:right; }
+
+/* ── CPD TRACKER ── */
+.cpd-list { display:flex; flex-direction:column; }
+.cpd-item { padding:12px 18px; border-bottom:1px solid var(--bd2); display:flex; align-items:center; gap:12px; cursor:pointer; transition:background 0.18s; }
+.cpd-item:hover { background:var(--bg-hover); }
+.cpd-item:last-child { border-bottom:none; }
+.cpd-date { font-family:'IBM Plex Mono',monospace; font-size:0.62rem; color:var(--t4); width:52px; flex-shrink:0; line-height:1.4; }
+.cpd-info { flex:1; }
+.cpd-title { font-size:0.76rem; color:var(--t2); font-weight:400; margin-bottom:2px; }
+.cpd-meta { font-size:0.64rem; color:var(--t4); font-weight:300; }
+.cpd-right { text-align:right; flex-shrink:0; }
+.cpd-attendees { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; color:var(--blue); line-height:1; }
+.cpd-att-lbl { font-size:0.52rem; color:var(--t5); letter-spacing:0.08em; text-transform:uppercase; }
+.cpd-status { font-size:0.58rem; letter-spacing:0.08em; text-transform:uppercase; padding:2px 7px; }
+.cpd-status.upcoming { background:var(--blue-dim); border:1px solid rgba(74,144,217,0.25); color:var(--blue); }
+.cpd-status.delivered { background:var(--green-dim); border:1px solid var(--green-bd); color:var(--green); }
+.cpd-status.needs-sched { background:var(--yellow-dim); border:1px solid rgba(232,184,75,0.25); color:var(--yellow); }
+
+/* ── TERRITORY MAP PLACEHOLDER ── */
+.territory-placeholder {
+  margin:16px 18px; height:160px;
+  border:1px solid var(--bd); background:var(--bg-card);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; color:var(--t4);
+}
+.tp-label { font-size:0.62rem; letter-spacing:0.12em; text-transform:uppercase; }
+.tp-states { display:flex; gap:8px; margin-top:4px; }
+.tp-state { padding:3px 10px; border:1px solid var(--bd); font-size:0.68rem; color:var(--t3); font-family:'IBM Plex Mono',monospace; }
+.tp-state.active { border-color:var(--amber-bd); background:var(--amber-dim); color:var(--amber-light); }
+
+/* ── ACTIVITY ── */
+.activity-list { display:flex; flex-direction:column; }
+.act-item { padding:12px 18px; border-bottom:1px solid var(--bd2); display:flex; gap:10px; align-items:flex-start; transition:background 0.18s; }
+.act-item:hover { background:var(--bg-hover); }
+.act-item:last-child { border-bottom:none; }
+.act-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.act-dot.win { background:var(--green); box-shadow:0 0 5px var(--green); animation:pulse 2s infinite; }
+.act-dot.contact { background:var(--yellow); }
+.act-dot.submit { background:var(--amber); }
+.act-dot.find { background:var(--blue); }
+.act-dot.cpd { background:var(--purple); }
+.act-dot.comm { background:var(--green); }
+.act-text { font-size:0.74rem; color:var(--t3); line-height:1.55; font-weight:300; flex:1; }
+.act-text strong { color:var(--t2); font-weight:500; }
+.act-text .rep-tag { font-size:0.58rem; letter-spacing:0.06em; text-transform:uppercase; padding:1px 5px; background:var(--blue-dim); border:1px solid rgba(74,144,217,0.2); color:var(--blue); margin-left:4px; }
+.act-time { font-size:0.6rem; color:var(--t-mono); font-family:'IBM Plex Mono',monospace; flex-shrink:0; margin-top:2px; white-space:nowrap; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:1280px) {
+  .kpi-row { grid-template-columns:repeat(3,1fr); }
+  .tri-col { grid-template-columns:1fr 1fr; }
+  .pipeline-grid { grid-template-columns:repeat(3,1fr); }
+}
+@media (max-width:960px) {
+  .kpi-row { grid-template-columns:repeat(2,1fr); }
+  .dual-col { grid-template-columns:1fr; }
+  .sidebar { width:200px; }
+  .main { margin-left:200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-brand-logo">
+      <div class="sb-logo-mark">SR</div>
+      <div class="sb-brand-name">SpecRep OS</div>
+    </div>
+    <div class="sb-brand-tag">Firm Edition</div>
+  </div>
+
+  <div class="sb-firm-meta">
+    <div class="sb-firm-name">StructuraSpec</div>
+    <div class="sb-firm-tier">Professional · 3 Reps</div>
+    <div class="sb-firm-stats">
+      <div class="sb-fstat"><div class="sb-fstat-n">9</div><div class="sb-fstat-l">Principals</div></div>
+      <div class="sb-fstat"><div class="sb-fstat-n">47</div><div class="sb-fstat-l">Active Proj</div></div>
+      <div class="sb-fstat"><div class="sb-fstat-n">$4.1M</div><div class="sb-fstat-l">Pipeline</div></div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Firm Overview</div>
+    <button class="sb-item active" onclick="setActive(this)"><span class="sb-icon">📊</span> Dashboard</button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">👥</span> My Team<span class="sb-badge">3</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🗺️</span> Territory Map</button>
+
+    <div class="sb-section">Principals</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🏭</span> All Principals<span class="sb-badge">9</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">💰</span> Commissions<span class="sb-badge green">$</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">📋</span> Line Cards</button>
+
+    <div class="sb-section">Pipeline</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🏗️</span> All Projects<span class="sb-badge">47</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">✅</span> Spec Wins<span class="sb-badge green">23</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">⏱️</span> Deadlines<span class="sb-badge red">5</span></button>
+
+    <div class="sb-section">Client Portals</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🔗</span> Active Portals<span class="sb-badge">9</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">➕</span> New Portal</button>
+
+    <div class="sb-section">CPD & Education</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🎓</span> Lunch & Learns<span class="sb-badge">4</span></button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">📐</span> AIA/IDCEC Log</button>
+
+    <div class="sb-section">Intelligence</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">🔍</span> Competitor Intel</button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">📡</span> Market Activity</button>
+
+    <div class="sb-section">Reporting</div>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">📄</span> Principal Reports</button>
+    <button class="sb-item" onclick="setActive(this)"><span class="sb-icon">📁</span> Submittals</button>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-user-av">TS</div>
+      <div>
+        <div class="sb-user-name">Troy Small, CSI</div>
+        <div class="sb-user-role">Principal · StructuraSpec</div>
+      </div>
+    </div>
+    <button class="sb-signout">Sign Out</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title">Firm Dashboard</div>
+      <div class="tb-breadcrumb">StructuraSpec · IA / IL / MN / WI / IN / OH / MI / KY</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-date">WED FEB 26, 2025</div>
+      <button class="tb-btn">⬇ Export Report</button>
+      <button class="tb-btn primary">+ Add Project</button>
+      <div class="tb-icon-btn" title="Notifications">🔔<div class="tb-dot"></div></div>
+      <div class="tb-icon-btn" id="theme-toggle" onclick="toggleTheme()" title="Theme">🌙</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="ci">
+
+      <!-- FIRM KPIs -->
+      <div class="kpi-row">
+        <div class="kpi g">
+          <div class="kpi-label">Spec Wins YTD</div>
+          <div class="kpi-num">23</div>
+          <div class="kpi-sub">across 9 principals</div>
+          <div class="kpi-delta up">↑ 8 vs same period '24</div>
+        </div>
+        <div class="kpi a">
+          <div class="kpi-label">Active Projects</div>
+          <div class="kpi-num">47</div>
+          <div class="kpi-sub">3 reps · 8 territories</div>
+          <div class="kpi-delta up">↑ 12 new this month</div>
+        </div>
+        <div class="kpi b">
+          <div class="kpi-label">Est. Pipeline Value</div>
+          <div class="kpi-num">$4.1M</div>
+          <div class="kpi-sub">reachable specifications</div>
+          <div class="kpi-delta up">↑ $680k vs last month</div>
+        </div>
+        <div class="kpi g">
+          <div class="kpi-label">Commission — YTD</div>
+          <div class="kpi-num">$84k</div>
+          <div class="kpi-sub">confirmed + pending</div>
+          <div class="kpi-delta up">↑ 31% vs prior year</div>
+        </div>
+        <div class="kpi p">
+          <div class="kpi-label">CPDs Delivered</div>
+          <div class="kpi-num">18</div>
+          <div class="kpi-sub">214 attendees total</div>
+          <div class="kpi-delta up">↑ 4 scheduled this month</div>
+        </div>
+        <div class="kpi r">
+          <div class="kpi-label">Urgent Deadlines</div>
+          <div class="kpi-num">5</div>
+          <div class="kpi-sub">within next 14 days</div>
+          <div class="kpi-delta flat">action required</div>
+        </div>
+      </div>
+
+      <!-- MAIN TRI-COL: PIPELINE + ACTIVITY + AGENDA -->
+      <div class="tri-col">
+
+        <!-- PIPELINE BOARD (multi-principal, 5-stage) -->
+        <div class="panel" style="grid-column:1/3;">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">🏗️</span> Firm Pipeline — All Principals</div>
+            <div class="ph-right">
+              <button class="ph-tab active">All Reps</button>
+              <button class="ph-tab">Troy</button>
+              <button class="ph-tab">Elizabeth</button>
+              <button class="ph-tab">Doug</button>
+              <button class="ph-action">Full View →</button>
+            </div>
+          </div>
+          <div class="pipeline-grid">
+            <div class="pcol">
+              <div class="pcol-head"><span class="pcol-lbl id">Identified</span><span class="pcol-cnt">14</span></div>
+              <div class="pcol-cards">
+                <div class="pcard id"><div class="pcard-name">Naperville City Hall Reno</div><div class="pcard-arch">HDR Architecture</div><div class="pcard-footer"><span class="pcard-principal">Knight Wall</span><span class="pcard-rep">Troy</span></div></div>
+                <div class="pcard id"><div class="pcard-name">Purdue STEM Hall</div><div class="pcard-arch">gkkworks · West Lafayette</div><div class="pcard-footer"><span class="pcard-principal">Corflex</span><span class="pcard-rep">Elizabeth</span></div></div>
+                <div class="pcard id"><div class="pcard-name">Advocate Health S. Campus</div><div class="pcard-arch">Perkins Will</div><div class="pcard-footer"><span class="pcard-principal">Alcotex</span><span class="pcard-rep">Troy</span></div></div>
+                <div class="pcard id"><div class="pcard-name">Wheaton Medical Pavilion</div><div class="pcard-arch">Legat Architects</div><div class="pcard-footer"><span class="pcard-principal">Vitrulan</span><span class="pcard-rep">Doug</span></div></div>
+              </div>
+            </div>
+            <div class="pcol">
+              <div class="pcol-head"><span class="pcol-lbl ct">Contacted</span><span class="pcol-cnt">16</span></div>
+              <div class="pcol-cards">
+                <div class="pcard ct"><div class="pcard-name">Rush Medical Tower C</div><div class="pcard-arch">Skidmore Owings</div><div class="pcard-footer"><span class="pcard-principal">Knight Wall</span><span class="pcard-rep">Doug</span></div></div>
+                <div class="pcard ct"><div class="pcard-name">Rosemont Convention Exp.</div><div class="pcard-arch">VOA Associates</div><div class="pcard-footer"><span class="pcard-principal">Goodwin</span><span class="pcard-rep">Troy</span></div></div>
+                <div class="pcard ct"><div class="pcard-name">UIC Science Building</div><div class="pcard-arch">FGM Architects</div><div class="pcard-footer"><span class="pcard-principal">Fastmount</span><span class="pcard-rep">Elizabeth</span></div></div>
+                <div class="pcard ct"><div class="pcard-name">Bolingbrook High Addn</div><div class="pcard-arch">STR Partners</div><div class="pcard-footer"><span class="pcard-principal">EJOT</span><span class="pcard-rep">Troy</span></div></div>
+              </div>
+            </div>
+            <div class="pcol">
+              <div class="pcol-head"><span class="pcol-lbl sb">Docs Submitted</span><span class="pcol-cnt">8</span></div>
+              <div class="pcol-cards">
+                <div class="pcard sb"><div class="pcard-name">Schaumburg Corp Campus</div><div class="pcard-arch">Gensler Chicago</div><div class="pcard-footer"><span class="pcard-principal">Knight Wall</span><span class="pcard-rep">Doug</span></div></div>
+                <div class="pcard sb"><div class="pcard-name">Joliet Public Library</div><div class="pcard-arch">Ratio Architects</div><div class="pcard-footer"><span class="pcard-principal">Alcotex</span><span class="pcard-rep">Elizabeth</span></div></div>
+                <div class="pcard sb"><div class="pcard-name">Ohio State Rec Center</div><div class="pcard-arch">NBBJ Columbus</div><div class="pcard-footer"><span class="pcard-principal">Corflex</span><span class="pcard-rep">Doug</span></div></div>
+              </div>
+            </div>
+            <div class="pcol">
+              <div class="pcol-head"><span class="pcol-lbl wn">Spec Won</span><span class="pcol-cnt">6</span></div>
+              <div class="pcol-cards">
+                <div class="pcard wn"><div class="pcard-name">Evanston Civic Center</div><div class="pcard-arch">Perkins Will Chicago</div><div class="pcard-footer"><span class="pcard-principal">Knight Wall</span><span class="pcard-rep">Troy</span></div></div>
+                <div class="pcard wn"><div class="pcard-name">Indiana State Museum</div><div class="pcard-arch">CSO Architects</div><div class="pcard-footer"><span class="pcard-principal">Alcotex</span><span class="pcard-rep">Elizabeth</span></div></div>
+                <div class="pcard wn"><div class="pcard-name">Milwaukee Art Center</div><div class="pcard-arch">Kahler Slater</div><div class="pcard-footer"><span class="pcard-principal">Vitrulan</span><span class="pcard-rep">Troy</span></div></div>
+              </div>
+            </div>
+            <div class="pcol">
+              <div class="pcol-head"><span class="pcol-lbl ls">Lost / Or-Equal</span><span class="pcol-cnt">3</span></div>
+              <div class="pcol-cards">
+                <div class="pcard ls"><div class="pcard-name">Des Moines Library</div><div class="pcard-arch">Substance Architecture</div><div class="pcard-footer"><span class="pcard-principal">Knight Wall</span><span class="pcard-rep">Troy</span></div></div>
+                <div class="pcard ls"><div class="pcard-name">Kalamazoo City Hall</div><div class="pcard-arch">TMP Architecture</div><div class="pcard-footer"><span class="pcard-principal">Alcotex</span><span class="pcard-rep">Doug</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TODAY'S AGENDA (FIRM-WIDE) -->
+        <div class="panel">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">📅</span> Today — All Reps</div>
+            <button class="ph-action">Calendar →</button>
+          </div>
+          <div class="agenda-list">
+            <div class="agenda-item">
+              <div class="agenda-time-col"><div class="agenda-time">8:30</div><div class="agenda-am">AM</div></div>
+              <div class="agenda-bar cpd"></div>
+              <div class="agenda-content">
+                <div class="agenda-title">CPD — Kahler Slater, Milwaukee</div>
+                <div class="agenda-meta">Troy · Knight Wall MFI System · 14 attendees registered</div>
+                <span class="agenda-tag cpd">AIA LU/HSW</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-time-col"><div class="agenda-time">10:00</div><div class="agenda-am">AM</div></div>
+              <div class="agenda-bar call"></div>
+              <div class="agenda-content">
+                <div class="agenda-title">Follow-up — Skidmore Owings</div>
+                <div class="agenda-meta">Doug · Rush Medical Tower C · fire rating docs</div>
+                <span class="agenda-tag call">Phone Call</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-time-col"><div class="agenda-time">11:30</div><div class="agenda-am">AM</div></div>
+              <div class="agenda-bar submit"></div>
+              <div class="agenda-content">
+                <div class="agenda-title">Submit Addendum — Gensler</div>
+                <div class="agenda-meta">Doug · Schaumburg Campus · deadline Mar 3</div>
+                <span class="agenda-tag deadline">6 Days</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-time-col"><div class="agenda-time">1:00</div><div class="agenda-am">PM</div></div>
+              <div class="agenda-bar cpd"></div>
+              <div class="agenda-content">
+                <div class="agenda-title">CPD — FGM Architects, Elmhurst</div>
+                <div class="agenda-meta">Elizabeth · Fastmount Panel Systems · 8 attendees</div>
+                <span class="agenda-tag cpd">IDCEC CEU</span>
+              </div>
+            </div>
+            <div class="agenda-item">
+              <div class="agenda-time-col"><div class="agenda-time">3:30</div><div class="agenda-am">PM</div></div>
+              <div class="agenda-bar call"></div>
+              <div class="agenda-content">
+                <div class="agenda-title">Principal Call — Knight Wall</div>
+                <div class="agenda-meta">Troy · Monthly pipeline review + Q1 targets</div>
+                <span class="agenda-tag call">Principal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TERRITORY PLACEHOLDER -->
+          <div class="territory-placeholder">
+            <div style="font-size:1.4rem">🗺️</div>
+            <div class="tp-label">Territory Coverage</div>
+            <div class="tp-states">
+              <div class="tp-state active">IA</div>
+              <div class="tp-state active">IL</div>
+              <div class="tp-state active">MN</div>
+              <div class="tp-state active">WI</div>
+              <div class="tp-state active">IN</div>
+              <div class="tp-state active">OH</div>
+              <div class="tp-state active">MI</div>
+              <div class="tp-state active">KY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUAL: REPS + PRINCIPALS -->
+      <div class="dual-col">
+
+        <!-- TEAM REP PERFORMANCE -->
+        <div class="panel delay-1">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">👥</span> Rep Performance — YTD</div>
+            <button class="ph-action">Manage Team →</button>
+          </div>
+          <table class="reps-table">
+            <thead>
+              <tr>
+                <th>Rep</th>
+                <th>Territory</th>
+                <th>Projects</th>
+                <th>Wins</th>
+                <th>CPDs</th>
+                <th>Commission</th>
+                <th>Pace</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="rep-cell">
+                    <div class="rep-av">TS</div>
+                    <div><div class="rep-name">Troy Small</div><div class="rep-territory">IA · IL · MN · WI</div></div>
+                  </div>
+                </td>
+                <td>4 states</td>
+                <td>22</td>
+                <td><span style="color:var(--green);font-family:'Bebas Neue';font-size:1.1rem;">11</span></td>
+                <td>9 / 214 att.</td>
+                <td><span class="comm-amount">$38k</span></td>
+                <td>
+                  <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
+                    <div class="progress-pct">72%</div>
+                  </div>
+                </td>
+                <td><span class="status-dot green"></span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="rep-cell">
+                    <div class="rep-av teal">EO</div>
+                    <div><div class="rep-name">Elizabeth O'Donnell</div><div class="rep-territory">IL · MN · WI</div></div>
+                  </div>
+                </td>
+                <td>3 states</td>
+                <td>16</td>
+                <td><span style="color:var(--green);font-family:'Bebas Neue';font-size:1.1rem;">8</span></td>
+                <td>6 / 88 att.</td>
+                <td><span class="comm-amount">$29k</span></td>
+                <td>
+                  <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:58%"></div></div>
+                    <div class="progress-pct">58%</div>
+                  </div>
+                </td>
+                <td><span class="status-dot green"></span></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="rep-cell">
+                    <div class="rep-av slate">DH</div>
+                    <div><div class="rep-name">Doug Holmes</div><div class="rep-territory">IN · OH · MI · KY</div></div>
+                  </div>
+                </td>
+                <td>4 states</td>
+                <td>9</td>
+                <td><span style="color:var(--yellow);font-family:'Bebas Neue';font-size:1.1rem;">4</span></td>
+                <td>3 / 41 att.</td>
+                <td><span class="comm-amount comm-pending">$17k</span></td>
+                <td>
+                  <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:34%"></div></div>
+                    <div class="progress-pct">34%</div>
+                  </div>
+                </td>
+                <td><span class="status-dot yellow"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- PRINCIPALS + COMMISSION -->
+        <div class="panel delay-2">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">🏭</span> Principal Lines</div>
+            <div class="ph-right">
+              <button class="ph-tab active">All Lines</button>
+              <button class="ph-tab">By Commission</button>
+              <button class="ph-action">Manage →</button>
+            </div>
+          </div>
+          <div class="principal-list">
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--amber)"></div>
+              <div class="principal-info"><div class="principal-name">Knight Wall Systems</div><div class="principal-category">Rainscreen / MFI Cladding · Div 07</div></div>
+              <div class="principal-stats"><div class="principal-rev">$31k</div><div class="principal-pct">↑ 22%</div></div>
+              <span class="principal-badge active">Active</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--blue)"></div>
+              <div class="principal-info"><div class="principal-name">Alcotex</div><div class="principal-category">ACM / Aluminum Composite Panels</div></div>
+              <div class="principal-stats"><div class="principal-rev">$18k</div><div class="principal-pct">↑ 14%</div></div>
+              <span class="principal-badge active">Active</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--green)"></div>
+              <div class="principal-info"><div class="principal-name">Fastmount</div><div class="principal-category">Concealed Panel Fixing Systems</div></div>
+              <div class="principal-stats"><div class="principal-rev">$12k</div><div class="principal-pct">↑ 41%</div></div>
+              <span class="principal-badge active">Active</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--purple)"></div>
+              <div class="principal-info"><div class="principal-name">Vitrulan</div><div class="principal-category">Glass Fiber Wallcovering · Div 09</div></div>
+              <div class="principal-stats"><div class="principal-rev">$9k</div><div class="principal-pct">↑ 8%</div></div>
+              <span class="principal-badge active">Active</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--yellow)"></div>
+              <div class="principal-info"><div class="principal-name">Corflex</div><div class="principal-category">Expansion Joints · Div 07</div></div>
+              <div class="principal-stats"><div class="principal-rev">$7k</div><div class="principal-pct">↑ 3%</div></div>
+              <span class="principal-badge review">Review</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--teal,#2a8a7a)"></div>
+              <div class="principal-info"><div class="principal-name">EJOT USA — CrossFix</div><div class="principal-category">Facade Fastening Systems</div></div>
+              <div class="principal-stats"><div class="principal-rev">$4k</div><div class="principal-pct">↑ 19%</div></div>
+              <span class="principal-badge new">New Line</span>
+            </div>
+            <div class="principal-item">
+              <div class="principal-color" style="background:var(--blue)"></div>
+              <div class="principal-info"><div class="principal-name">ATI Laminates</div><div class="principal-category">Decorative Laminates · Div 09</div></div>
+              <div class="principal-stats"><div class="principal-rev">$3k</div><div class="principal-pct">— 0%</div></div>
+              <span class="principal-badge review">Review</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUAL: CPDs + ACTIVITY -->
+      <div class="dual-col">
+
+        <!-- CPD TRACKER -->
+        <div class="panel delay-2">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">🎓</span> CPD / Lunch & Learn Tracker</div>
+            <div class="ph-right">
+              <button class="ph-tab active">Upcoming</button>
+              <button class="ph-tab">Delivered</button>
+              <button class="ph-action">+ Schedule →</button>
+            </div>
+          </div>
+          <div class="cpd-list">
+            <div class="cpd-item">
+              <div class="cpd-date">Feb 26<br>8:30 AM</div>
+              <div class="cpd-info">
+                <div class="cpd-title">Knight Wall MFI System — Rainscreen Fundamentals</div>
+                <div class="cpd-meta">Kahler Slater · Milwaukee, WI · Troy · AIA LU/HSW 1.0</div>
+              </div>
+              <div class="cpd-right"><div class="cpd-attendees">14</div><div class="cpd-att-lbl">Registered</div></div>
+              <span class="cpd-status upcoming">Today</span>
+            </div>
+            <div class="cpd-item">
+              <div class="cpd-date">Feb 26<br>1:00 PM</div>
+              <div class="cpd-info">
+                <div class="cpd-title">Fastmount Concealed Panel Systems</div>
+                <div class="cpd-meta">FGM Architects · Elmhurst, IL · Elizabeth · IDCEC 1.0 CEU</div>
+              </div>
+              <div class="cpd-right"><div class="cpd-attendees">8</div><div class="cpd-att-lbl">Registered</div></div>
+              <span class="cpd-status upcoming">Today</span>
+            </div>
+            <div class="cpd-item">
+              <div class="cpd-date">Mar 4<br>12:00 PM</div>
+              <div class="cpd-info">
+                <div class="cpd-title">Knight Wall MFI — High-Rise Applications</div>
+                <div class="cpd-meta">Skidmore Owings & Merrill · Chicago, IL · Doug · AIA LU/HSW 1.0</div>
+              </div>
+              <div class="cpd-right"><div class="cpd-attendees">22</div><div class="cpd-att-lbl">Invited</div></div>
+              <span class="cpd-status upcoming">Upcoming</span>
+            </div>
+            <div class="cpd-item">
+              <div class="cpd-date">Mar 11<br>12:00 PM</div>
+              <div class="cpd-info">
+                <div class="cpd-title">Vitrulan Glass Fiber Wallcovering</div>
+                <div class="cpd-meta">Lamar Johnson Collaborative · Chicago · Troy · IDCEC 1.0</div>
+              </div>
+              <div class="cpd-right"><div class="cpd-attendees">—</div><div class="cpd-att-lbl">Pending</div></div>
+              <span class="cpd-status needs-sched">Confirm Needed</span>
+            </div>
+            <div class="cpd-item">
+              <div class="cpd-date">Feb 18<br>12:00 PM</div>
+              <div class="cpd-info">
+                <div class="cpd-title">Alcotex ACM Panel Systems</div>
+                <div class="cpd-meta">Perkins Will Chicago · Elizabeth · AIA LU/HSW 1.0 · 19 attended</div>
+              </div>
+              <div class="cpd-right"><div class="cpd-attendees">19</div><div class="cpd-att-lbl">Attended</div></div>
+              <span class="cpd-status delivered">Delivered</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FIRM ACTIVITY FEED -->
+        <div class="panel delay-3">
+          <div class="ph">
+            <div class="ph-title"><span class="ph-icon">⚡</span> Firm Activity Log</div>
+            <button class="ph-action">Full Log →</button>
+          </div>
+          <div class="activity-list">
+            <div class="act-item"><div class="act-dot win"></div><div class="act-text"><strong>Spec won</strong> — Evanston Civic Center. Knight Wall MFI added to Div 07 spec by Perkins Will.<span class="rep-tag">Troy</span></div><div class="act-time">Today 7:42am</div></div>
+            <div class="act-item"><div class="act-dot cpd"></div><div class="act-text">CPD delivered at <strong>Perkins Will Chicago</strong> — Alcotex panel systems. 19 architects attended, 1.0 AIA HSW credited.<span class="rep-tag">Elizabeth</span></div><div class="act-time">Feb 18</div></div>
+            <div class="act-item"><div class="act-dot submit"></div><div class="act-text">Full documentation package submitted to <strong>Gensler Chicago</strong> for Schaumburg Campus. Addendum deadline Mar 3.<span class="rep-tag">Doug</span></div><div class="act-time">Feb 17</div></div>
+            <div class="act-item"><div class="act-dot win"></div><div class="act-text"><strong>Spec won</strong> — Milwaukee Art Center. Vitrulan glass fiber wallcovering added by Kahler Slater.<span class="rep-tag">Troy</span></div><div class="act-time">Feb 15</div></div>
+            <div class="act-item"><div class="act-dot comm"></div><div class="act-text">Commission statement received from <strong>Knight Wall Systems</strong> — $12,400 confirmed for January projects.</div><div class="act-time">Feb 10</div></div>
+            <div class="act-item"><div class="act-dot contact"></div><div class="act-text">Initial outreach to <strong>Skidmore Owings & Merrill</strong> re: Rush Medical Tower C. Meeting booked March 4.<span class="rep-tag">Doug</span></div><div class="act-time">Feb 8</div></div>
+            <div class="act-item"><div class="act-dot find"></div><div class="act-text">8 new projects identified via Dodge matching Knight Wall and Alcotex criteria across IL, IN, and OH territories.</div><div class="act-time">Feb 5</div></div>
+            <div class="act-item"><div class="act-dot cpd"></div><div class="act-text">CPD scheduled with <strong>NBBJ Columbus</strong> for March 18 — Corflex expansion joint systems, 12 invited.<span class="rep-tag">Doug</span></div><div class="act-time">Feb 4</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMISSION TABLE -->
+      <div class="panel wide-col" style="animation:fadeUp 0.45s ease 0.4s both;">
+        <div class="ph">
+          <div class="ph-title"><span class="ph-icon">💰</span> Commission Tracker — All Principals · YTD 2025</div>
+          <div class="ph-right">
+            <button class="ph-tab active">YTD</button>
+            <button class="ph-tab">Q1</button>
+            <button class="ph-tab">By Rep</button>
+            <button class="ph-action">Export →</button>
+          </div>
+        </div>
+        <table class="commission-table">
+          <thead>
+            <tr>
+              <th>Principal</th>
+              <th>Rep</th>
+              <th>Specs Won</th>
+              <th>Est. Project Value</th>
+              <th>Comm. Rate</th>
+              <th>Confirmed</th>
+              <th>Pending</th>
+              <th>Total YTD</th>
+              <th>vs. Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Knight Wall Systems</td>
+              <td>Troy / Doug</td>
+              <td>9</td>
+              <td>$1.82M</td>
+              <td>5%</td>
+              <td><span class="comm-amount">$24,400</span></td>
+              <td><span class="comm-pending">$6,700</span></td>
+              <td><span class="comm-amount">$31,100</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div><div class="progress-pct">78%</div></div></td>
+            </tr>
+            <tr>
+              <td>Alcotex</td>
+              <td>Troy / Elizabeth</td>
+              <td>6</td>
+              <td>$940k</td>
+              <td>4.5%</td>
+              <td><span class="comm-amount">$14,200</span></td>
+              <td><span class="comm-pending">$4,100</span></td>
+              <td><span class="comm-amount">$18,300</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:61%"></div></div><div class="progress-pct">61%</div></div></td>
+            </tr>
+            <tr>
+              <td>Fastmount</td>
+              <td>Elizabeth</td>
+              <td>4</td>
+              <td>$480k</td>
+              <td>6%</td>
+              <td><span class="comm-amount">$9,800</span></td>
+              <td><span class="comm-pending">$2,800</span></td>
+              <td><span class="comm-amount">$12,600</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:84%"></div></div><div class="progress-pct">84%</div></div></td>
+            </tr>
+            <tr>
+              <td>Vitrulan</td>
+              <td>Troy</td>
+              <td>2</td>
+              <td>$220k</td>
+              <td>5.5%</td>
+              <td><span class="comm-amount">$7,400</span></td>
+              <td><span class="comm-pending">$1,900</span></td>
+              <td><span class="comm-amount">$9,300</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:46%"></div></div><div class="progress-pct">46%</div></div></td>
+            </tr>
+            <tr>
+              <td>Corflex</td>
+              <td>Elizabeth / Doug</td>
+              <td>1</td>
+              <td>$180k</td>
+              <td>4%</td>
+              <td><span class="comm-amount">$4,800</span></td>
+              <td><span class="comm-pending">$2,400</span></td>
+              <td><span class="comm-amount">$7,200</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:36%"></div></div><div class="progress-pct">36%</div></div></td>
+            </tr>
+            <tr>
+              <td>EJOT CrossFix</td>
+              <td>Troy</td>
+              <td>1</td>
+              <td>$92k</td>
+              <td>5%</td>
+              <td><span class="comm-amount">$3,200</span></td>
+              <td><span class="comm-pending">$1,400</span></td>
+              <td><span class="comm-amount">$4,600</span></td>
+              <td><div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:22%"></div></div><div class="progress-pct">22%</div></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function setActive(el) {
+  document.querySelectorAll('.sb-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  btn.textContent = isDark ? '🌙' : '☀️';
+  try { localStorage.setItem('specrep-theme', isDark ? 'light' : 'dark'); } catch(e) {}
+}
+(function() {
+  try {
+    const saved = localStorage.getItem('specrep-theme');
+    if (saved && saved !== 'dark') {
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('theme-toggle').textContent = '🌙';
+    }
+  } catch(e) {}
+})();
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.querySelectorAll('[class*="progress-fill"], [class*="bar-fill"]').forEach(el => {
+      const w = el.style.width; el.style.width = '0';
+      setTimeout(() => { el.style.width = w; }, 100);
+    });
+  }, 300);
+});
+// Tab switching (visual only)
+document.querySelectorAll('.ph-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    const siblings = this.closest('.ph-right').querySelectorAll('.ph-tab');
+    siblings.forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
